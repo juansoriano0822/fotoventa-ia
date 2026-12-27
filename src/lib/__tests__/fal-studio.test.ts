@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
@@ -6,6 +8,7 @@ import {
   extractFalImageUrl,
   validateInputImageDataUrl,
 } from "../fal-studio";
+import { DEMO_SAMPLE_PHOTOS, STUDIO_STYLES } from "../studio-styles";
 
 describe("fal-studio pipeline helpers", () => {
   it("validates image data URLs and rejects external URLs or invalid formats", () => {
@@ -106,5 +109,26 @@ describe("fal-studio pipeline helpers", () => {
     const vertical = await composeMercadoLibreWhiteStudio(syntheticCutout, "9:16");
     expect(vertical.width).toBe(1080);
     expect(vertical.height).toBe(1920);
+  });
+
+  it("includes optimized real example assets for all 4 styles and 3 demo photos", () => {
+    expect(STUDIO_STYLES).toHaveLength(4);
+    for (const style of STUDIO_STYLES) {
+      expect(style.previewImage.startsWith("/examples/")).toBe(true);
+      const diskPath = path.join(process.cwd(), "public", style.previewImage);
+      expect(fs.existsSync(diskPath)).toBe(true);
+      expect(fs.statSync(diskPath).size).toBeGreaterThan(5_000);
+    }
+
+    expect(DEMO_SAMPLE_PHOTOS.map((d) => d.id)).toEqual([
+      "zapatilla",
+      "mate",
+      "hamburguesa",
+    ]);
+    for (const sample of DEMO_SAMPLE_PHOTOS) {
+      const diskPath = path.join(process.cwd(), "public", sample.imageUrl);
+      expect(fs.existsSync(diskPath)).toBe(true);
+      expect(fs.statSync(diskPath).size).toBeGreaterThan(5_000);
+    }
   });
 });

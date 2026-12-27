@@ -22,17 +22,19 @@ export default function HomePage() {
   const { triggerPwaInstall, isInstalledPwa, openRecoverModal } = useAppStore();
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 w-full max-w-full overflow-x-hidden">
       {/* HERO */}
-      <section className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              Hecho para Mercado Libre, Instagram y WhatsApp · Cobro en Pesos ARS
+      <section className="bg-white border-b border-slate-200 w-full">
+        <div className="max-w-6xl w-full mx-auto px-4 py-10 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold max-w-full">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate sm:whitespace-normal">
+                Mercado Libre, Instagram y WhatsApp · Pesos ARS
+              </span>
             </div>
 
-            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 tracking-tight leading-[1.1]">
+            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 tracking-tight leading-[1.12] break-words">
               Transformá fotos caseras del celular en{" "}
               <span className="text-brand-600">fotos que venden</span> en 1 clic.
             </h1>
@@ -47,100 +49,106 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <Link
                 href="/estudio-ia"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-sm transition-colors"
               >
-                <Sparkles className="w-5 h-5" />
+                <Sparkles className="w-5 h-5 shrink-0" />
                 Probar 1 Foto IA Gratis
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
 
               <Link
                 href="/flyers"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base transition-colors"
               >
-                <LayoutTemplate className="w-5 h-5" />
+                <LayoutTemplate className="w-5 h-5 shrink-0" />
                 Crear Flyer Gratis (Sin IA)
               </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-600 pt-1">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-emerald-600" />
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 1 foto IA gratis con descarga incluida
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-emerald-600" />
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 3 flyers gratis sin pedir email
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-emerald-600" />
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 Packs desde $2.900 ARS con Mercado Pago
               </span>
             </div>
           </div>
 
-          {/* Tarjeta visual demostrativa (liviana, 100% vector + CSS, cero imágenes pesadas) */}
-          <div className="lg:col-span-5">
-            <div className="bg-slate-900 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-slate-800">
-              <div className="flex items-center justify-between text-xs text-slate-400 mb-4">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-                  <Camera className="w-4 h-4 text-brand-400" />
-                  Pipeline automático fal.ai + Flyers
+          {/* Tarjeta visual demostrativa Antes / Después con fotos reales */}
+          <div className="lg:col-span-5 min-w-0">
+            <div className="bg-slate-900 rounded-3xl p-4 sm:p-6 text-white shadow-xl border border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-400 mb-3.5">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white min-w-0 truncate">
+                  <Camera className="w-4 h-4 text-brand-400 shrink-0" />
+                  <span className="truncate">Antes vs. Después real con IA</span>
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold shrink-0">
                   1:1 y 9:16
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3.5">
                 {/* Antes */}
-                <div className="rounded-2xl bg-slate-800 border border-slate-700 p-3.5 flex flex-col justify-between min-h-[170px]">
-                  <span className="self-start px-2 py-0.5 rounded bg-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                    Foto del celu
-                  </span>
-                  <div className="my-3 text-center">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-900/50 border border-amber-700/40 flex items-center justify-center text-3xl">
-                      🧉
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-2">
-                      Mesa desordenada y luz casera
-                    </p>
+                <div className="rounded-2xl bg-slate-800 border border-slate-700 overflow-hidden flex flex-col">
+                  <div className="relative aspect-square bg-slate-900">
+                    <img
+                      src="/examples/demo-zapatilla.jpg"
+                      alt="Foto casera sacada con celular en el piso"
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/85 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                      Foto del celu
+                    </span>
                   </div>
+                  <p className="text-[11px] text-slate-300 px-2.5 py-2 text-center leading-tight">
+                    Piso común y luz casera
+                  </p>
                 </div>
 
                 {/* Después */}
-                <div className="rounded-2xl bg-white text-slate-900 p-3.5 flex flex-col justify-between min-h-[170px] ring-2 ring-brand-500">
-                  <span className="self-start px-2 py-0.5 rounded bg-brand-600 text-[10px] font-bold uppercase tracking-wider text-white">
-                    Estudio IA
-                  </span>
-                  <div className="my-3 text-center">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-50 border border-slate-200 shadow-md flex items-center justify-center text-3xl">
-                      🧉
-                    </div>
-                    <p className="text-[11px] font-semibold text-slate-700 mt-2">
-                      #FFFFFF puro + sombra suave
-                    </p>
+                <div className="rounded-2xl bg-white text-slate-900 overflow-hidden flex flex-col ring-2 ring-brand-500">
+                  <div className="relative aspect-square bg-white">
+                    <img
+                      src="/examples/estilo-mercado-libre.jpg"
+                      alt="Resultado profesional fondo blanco puro #FFFFFF"
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-600 text-[10px] font-bold uppercase tracking-wider text-white">
+                      Estudio IA
+                    </span>
                   </div>
+                  <p className="text-[11px] font-semibold text-slate-700 px-2.5 py-2 text-center leading-tight">
+                    #FFFFFF puro + sombra
+                  </p>
                 </div>
               </div>
 
               {/* Mini barra flyer */}
               <div className="rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 p-3.5 flex items-center justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <span className="inline-block px-2 py-0.5 rounded bg-yellow-400 text-red-950 text-[10px] font-black uppercase">
                     Envío Gratis
                   </span>
-                  <p className="font-display font-extrabold text-sm mt-1">
-                    Mate Imperial Artesanal
+                  <p className="font-display font-extrabold text-sm mt-1 truncate">
+                    Zapatillas Running Pro
                   </p>
-                  <p className="text-xs text-red-100">Listo para Estado de WhatsApp</p>
+                  <p className="text-xs text-red-100 truncate">
+                    Lista para Estado de WhatsApp
+                  </p>
                 </div>
                 <div className="text-right shrink-0">
                   <span className="block text-[10px] line-through text-red-200">
-                    $ 34.900
+                    $ 64.900
                   </span>
-                  <span className="font-display font-black text-xl text-yellow-300">
-                    $ 27.900
+                  <span className="font-display font-black text-lg sm:text-xl text-yellow-300">
+                    $ 49.900
                   </span>
                 </div>
               </div>
@@ -149,10 +157,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4 ESTILOS IA EN 1 CLIC */}
-      <section className="max-w-6xl mx-auto px-4 py-14">
+      {/* 4 ESTILOS IA EN 1 CLIC — CON IMÁGENES REALES DE MUESTRA */}
+      <section className="max-w-6xl w-full mx-auto px-4 py-12 sm:py-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
+          <div className="min-w-0">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
               1. Estudio de Fotos con IA
             </span>
@@ -162,7 +170,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/estudio-ia"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-700"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-700 shrink-0"
           >
             Ir al Estudio IA
             <ArrowRight className="w-4 h-4" />
@@ -174,36 +182,44 @@ export default function HomePage() {
             <Link
               key={style.id}
               href={`/estudio-ia?estilo=${style.id}`}
-              className="group bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-400 hover:shadow-md transition-all flex flex-col justify-between"
+              className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-brand-400 hover:shadow-md transition-all flex flex-col justify-between min-w-0"
             >
               <div>
-                <div
-                  className={`h-24 rounded-xl border mb-4 flex items-end p-2.5 ${style.swatchClass}`}
-                >
-                  <span className="px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[11px] font-bold">
+                <div className="relative aspect-square w-full overflow-hidden bg-white border-b border-slate-100">
+                  <img
+                    src={style.previewImage}
+                    alt={style.previewAlt}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                  <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-[11px] font-bold shadow-sm">
                     {style.badge}
                   </span>
                 </div>
-                <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-brand-600 transition-colors">
-                  {style.name}
-                </h3>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  {style.description}
+                <div className="p-4 sm:p-5 pb-0">
+                  <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-brand-600 transition-colors">
+                    {style.name}
+                  </h3>
+                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                    {style.description}
+                  </p>
+                </div>
+              </div>
+              <div className="p-4 sm:p-5 pt-3">
+                <p className="text-xs text-slate-500 pt-3 border-t border-slate-100">
+                  <strong>Ideal:</strong> {style.idealFor}
                 </p>
               </div>
-              <p className="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-100">
-                <strong>Ideal:</strong> {style.idealFor}
-              </p>
             </Link>
           ))}
         </div>
       </section>
 
       {/* CREADOR DE FLYERS SIN IA */}
-      <section className="bg-white border-y border-slate-200 py-14">
-        <div className="max-w-6xl mx-auto px-4">
+      <section className="bg-white border-y border-slate-200 py-12 sm:py-14 w-full">
+        <div className="max-w-6xl w-full mx-auto px-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
+            <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
                 2. Creador de Flyers Exprés Sin IA · Instantáneo
               </span>
@@ -217,7 +233,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/flyers"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shrink-0"
             >
               Abrir Creador de Flyers
               <ArrowRight className="w-4 h-4" />
@@ -229,7 +245,7 @@ export default function HomePage() {
               <Link
                 key={tpl.id}
                 href={`/flyers?plantilla=${tpl.id}`}
-                className="group rounded-2xl border border-slate-200 p-4 bg-slate-50 hover:bg-white hover:border-brand-400 transition-all"
+                className="group rounded-2xl border border-slate-200 p-4 bg-slate-50 hover:bg-white hover:border-brand-400 transition-all min-w-0"
               >
                 <div className="flex items-center gap-3 mb-3">
                   <div
@@ -237,11 +253,11 @@ export default function HomePage() {
                   >
                     <span className={`w-4 h-4 rounded-full ${tpl.swatchAccent}`} />
                   </div>
-                  <div>
-                    <h3 className="font-display font-bold text-sm text-slate-900 group-hover:text-brand-600">
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-sm text-slate-900 group-hover:text-brand-600 truncate">
                       {tpl.name}
                     </h3>
-                    <p className="text-xs text-slate-500">{tpl.subtitle}</p>
+                    <p className="text-xs text-slate-500 truncate">{tpl.subtitle}</p>
                   </div>
                 </div>
                 <span className="inline-block text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg">
@@ -254,8 +270,8 @@ export default function HomePage() {
       </section>
 
       {/* CÓMO FUNCIONA */}
-      <section className="max-w-6xl mx-auto px-4 py-14">
-        <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 text-center mb-10">
+      <section className="max-w-6xl w-full mx-auto px-4 py-12 sm:py-14">
+        <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 text-center mb-8 sm:mb-10">
           Pensado para el ritmo de tu comercio
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -283,7 +299,7 @@ export default function HomePage() {
             return (
               <div
                 key={item.step}
-                className="bg-white rounded-2xl border border-slate-200 p-6"
+                className="bg-white rounded-2xl border border-slate-200 p-6 min-w-0"
               >
                 <div className="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5" />
@@ -304,8 +320,8 @@ export default function HomePage() {
       </section>
 
       {/* PACKS EN PESOS ARS */}
-      <section className="bg-white border-y border-slate-200 py-14">
-        <div className="max-w-6xl mx-auto px-4">
+      <section className="bg-white border-y border-slate-200 py-12 sm:py-14 w-full">
+        <div className="max-w-6xl w-full mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
               Precios claros en Pesos Argentinos
@@ -322,7 +338,7 @@ export default function HomePage() {
             {CREDIT_PACKS.map((pack) => (
               <div
                 key={pack.id}
-                className={`rounded-2xl p-6 flex flex-col justify-between border ${
+                className={`rounded-2xl p-6 flex flex-col justify-between border min-w-0 ${
                   pack.highlight
                     ? "bg-slate-900 text-white border-slate-900 shadow-lg"
                     : "bg-slate-50 text-slate-900 border-slate-200"
@@ -332,7 +348,7 @@ export default function HomePage() {
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <h3 className="font-display font-extrabold text-xl">{pack.title}</h3>
                     {pack.badge && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-brand-500 text-white text-[11px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-brand-500 text-white text-[11px] font-bold shrink-0">
                         {pack.badge}
                       </span>
                     )}
@@ -345,7 +361,7 @@ export default function HomePage() {
                     {pack.subtitle}
                   </p>
 
-                  <div className="mt-5 mb-1 flex items-baseline gap-2">
+                  <div className="mt-5 mb-1 flex items-baseline gap-2 flex-wrap">
                     <span className="font-display font-black text-4xl">
                       {formatArs(pack.priceArs)}
                     </span>
@@ -413,11 +429,11 @@ export default function HomePage() {
       </section>
 
       {/* BANNER PWA INSTALABLE */}
-      <section className="max-w-6xl mx-auto px-4 py-14">
-        <div className="rounded-3xl bg-slate-900 text-white p-7 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
+      <section className="max-w-6xl w-full mx-auto px-4 py-12 sm:py-14">
+        <div className="rounded-3xl bg-slate-900 text-white p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-400">
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 shrink-0" />
               App Web Instalable (PWA) · Liviana y rápida
             </div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">
@@ -433,14 +449,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => void triggerPwaInstall()}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm sm:text-base shrink-0 transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm sm:text-base shrink-0 transition-colors"
             >
-              <Download className="w-5 h-5" />
+              <Download className="w-5 h-5 shrink-0" />
               Instalar App en Celular / PC
             </button>
           ) : (
             <span className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm shrink-0">
-              <Check className="w-5 h-5" />
+              <Check className="w-5 h-5 shrink-0" />
               App instalada en este dispositivo
             </span>
           )}

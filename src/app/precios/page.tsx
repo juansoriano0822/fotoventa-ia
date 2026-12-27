@@ -103,7 +103,7 @@ function PreciosContent() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
+    <div className="max-w-6xl w-full mx-auto px-4 py-6 sm:py-12 overflow-x-hidden">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto mb-8">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold">

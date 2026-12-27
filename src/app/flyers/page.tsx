@@ -194,10 +194,10 @@ function FlyersEditorContent() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+    <div className="max-w-6xl w-full mx-auto px-4 py-6 sm:py-10 overflow-x-hidden">
       {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
+        <div className="min-w-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600">
             <LayoutTemplate className="w-3.5 h-3.5" />
             Creador de Flyers Exprés Sin IA · Instantáneo en tu navegador
@@ -230,14 +230,14 @@ function FlyersEditorContent() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* COLUMNA IZQUIERDA (en móvil arriba la vista previa? Mejor preview visible y controles accesibles) */}
-        <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-20 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Vista previa en vivo ({config.aspectRatio === "9:16" ? "1080×1920" : "1080×1080"} px)
+        {/* COLUMNA IZQUIERDA (en móvil arriba la vista previa) */}
+        <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-20 min-w-0 w-full space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
+                Vista previa ({config.aspectRatio === "9:16" ? "1080×1920" : "1080×1080"})
               </span>
-              <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold">
+              <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold shrink-0">
                 {(["1:1", "9:16"] as AspectRatioId[]).map((r) => (
                   <button
                     key={r}
@@ -255,11 +255,13 @@ function FlyersEditorContent() {
               </div>
             </div>
 
-            <div className="flex justify-center bg-slate-100 rounded-xl p-2">
+            <div className="flex justify-center bg-slate-100 rounded-xl p-2 overflow-hidden">
               <canvas
                 ref={canvasRef}
                 className={`rounded-lg shadow-md bg-white max-w-full h-auto ${
-                  config.aspectRatio === "9:16" ? "max-h-[540px]" : "max-h-[460px]"
+                  config.aspectRatio === "9:16"
+                    ? "max-h-[540px] w-auto"
+                    : "w-full max-w-[460px]"
                 }`}
               />
             </div>
@@ -324,7 +326,7 @@ function FlyersEditorContent() {
         </div>
 
         {/* COLUMNA DERECHA (en desktop izquierda): Controles de edición */}
-        <div className="lg:col-span-7 lg:order-1 space-y-5">
+        <div className="lg:col-span-7 lg:order-1 min-w-0 w-full space-y-5">
           {/* FOTO DEL PRODUCTO */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

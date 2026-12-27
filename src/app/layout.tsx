@@ -47,11 +47,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-AR" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen font-sans antialiased bg-slate-50 text-slate-900 flex flex-col">
+    <html lang="es-AR" className={`${inter.variable} ${jakarta.variable} overflow-x-hidden`}>
+      <body className="min-h-screen w-full max-w-full overflow-x-hidden font-sans antialiased bg-slate-50 text-slate-900 flex flex-col">
         <AppProvider>
           <Navbar />
-          <main className="flex-1 pb-20 md:pb-0">{children}</main>
+          <main className="flex-1 w-full max-w-full overflow-x-hidden pb-20 md:pb-0">
+            {children}
+          </main>
           <Footer />
           <RecoverCreditsModal />
           <InstallAppModal />

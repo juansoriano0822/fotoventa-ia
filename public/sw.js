@@ -49,9 +49,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Íconos y assets estáticos propios: stale-while-revalidate liviano
+  // Íconos, ejemplos y assets estáticos propios: stale-while-revalidate liviano
   if (
     url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/examples/") ||
     url.pathname.startsWith("/_next/static/")
   ) {
     event.respondWith(

@@ -21,6 +21,8 @@ import {
 import {
   ASPECT_RATIOS,
   AspectRatioId,
+  DEMO_SAMPLE_PHOTOS,
+  DemoSamplePhoto,
   STUDIO_STYLES,
   STUDIO_STYLE_MAP,
   StudioStyleId,
@@ -30,6 +32,7 @@ import { computeBrowserFingerprint } from "@/lib/browser-fingerprint";
 import {
   compressImageFileToDataUrl,
   dataUrlToBlob,
+  loadPublicImageAsDataUrl,
   triggerFileDownload,
 } from "@/lib/image-client";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
@@ -66,6 +69,8 @@ function EstudioIaContent() {
 
   const [sourceDataUrl, setSourceDataUrl] = useState<string | null>(null);
   const [sourceFileName, setSourceFileName] = useState<string>("");
+  const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
+  const [loadingSampleId, setLoadingSampleId] = useState<string | null>(null);
   const [styleId, setStyleId] = useState<StudioStyleId>("mercado_libre");
   const [aspectRatio, setAspectRatio] = useState<AspectRatioId>("1:1");
 
@@ -130,11 +135,31 @@ function EstudioIaContent() {
       const compressed = await compressImageFileToDataUrl(file, 1600, 0.9);
       setSourceDataUrl(compressed);
       setSourceFileName(file.name);
+      setActiveSampleId(null);
       setResult(null);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "No pudimos leer esa imagen."
       );
+    }
+  }
+
+  async function handleSelectDemoSample(sample: DemoSamplePhoto) {
+    setError(null);
+    setLoadingSampleId(sample.id);
+    try {
+      const dataUrl = await loadPublicImageAsDataUrl(sample.imageUrl);
+      setSourceDataUrl(dataUrl);
+      setSourceFileName(`Foto de ejemplo: ${sample.label}`);
+      setActiveSampleId(sample.id);
+      setStyleId(sample.recommendedStyle);
+      setResult(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No pudimos cargar la foto de ejemplo."
+      );
+    } finally {
+      setLoadingSampleId(null);
     }
   }
 
@@ -172,7 +197,7 @@ function EstudioIaContent() {
 
   async function handleGenerate(mode: "paid" | "trial") {
     if (!sourceDataUrl) {
-      setError("Primero subí una foto de tu producto.");
+      setError("Primero subí una foto de tu producto o tocá una foto de ejemplo.");
       return;
     }
 
@@ -250,7 +275,8 @@ function EstudioIaContent() {
 
       applyServerSnapshot({
         userId: data.userId || userId,
-        email: data.email || (mode === "trial" ? trialEmail.trim().toLowerCase() : undefined),
+        email:
+          data.email || (mode === "trial" ? trialEmail.trim().toLowerCase() : undefined),
         aiCredits: typeof data.aiCredits === "number" ? data.aiCredits : aiCredits,
         ...(mode === "trial" ? { usedFreeTrial: true } : {}),
       });
@@ -317,30 +343,30 @@ function EstudioIaContent() {
   const canUseFreeTrial = hydrated && aiCredits === 0 && !usedFreeTrial;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+    <div className="max-w-6xl w-full mx-auto px-4 py-6 sm:py-10 overflow-x-hidden">
       {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+        <div className="min-w-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-600">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             Estudio Fotográfico con IA · fal.ai
           </span>
           <h1 className="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 mt-1">
             Fotos profesionales de tu producto en 1 clic
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Subí la foto del celular, elegí el estilo y descargala lista para Mercado Libre,
-            Instagram o WhatsApp.
+            Subí la foto del celular (o probá con una foto de ejemplo), elegí el estilo y
+            descargala lista para vender.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={openRecoverModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700"
           >
-            <RefreshCw className="w-4 h-4 text-slate-500" />
+            <RefreshCw className="w-4 h-4 text-slate-500 shrink-0" />
             Ya compré / Recuperar
           </button>
           <Link
@@ -354,10 +380,10 @@ function EstudioIaContent() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* COLUMNA IZQUIERDA: Controles 3 pasos */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* PASO 1: SUBIR FOTO */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <div className="flex items-center justify-between mb-3">
+        <div className="lg:col-span-6 min-w-0 space-y-5">
+          {/* PASO 1: SUBIR FOTO + PROBAR CON FOTO DE EJEMPLO */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="font-display font-bold text-base text-slate-900">
                 1. Subí la foto de tu producto
               </h2>
@@ -365,7 +391,7 @@ function EstudioIaContent() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-bold text-brand-600 hover:text-brand-700"
+                  className="text-xs font-bold text-brand-600 hover:text-brand-700 shrink-0"
                 >
                   Cambiar foto
                 </button>
@@ -400,14 +426,14 @@ function EstudioIaContent() {
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors ${
+                className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-colors ${
                   dragOver
                     ? "border-brand-500 bg-brand-50"
                     : "border-slate-300 bg-slate-50 hover:border-brand-400 hover:bg-brand-50/40"
                 }`}
               >
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mb-3">
-                  <ImagePlus className="w-7 h-7" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mb-3">
+                  <ImagePlus className="w-6 h-6 sm:w-7 sm:h-7" />
                 </div>
                 <p className="font-bold text-slate-900 text-sm sm:text-base">
                   Tocá acá para elegir de tu galería o sacar foto
@@ -422,19 +448,19 @@ function EstudioIaContent() {
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <img
                   src={sourceDataUrl}
                   alt="Producto subido"
-                  className="w-20 h-20 rounded-xl object-contain bg-white border border-slate-200 shrink-0"
+                  className="w-20 h-20 rounded-xl object-cover bg-white border border-slate-200 shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-900 truncate">
                     {sourceFileName || "Foto cargada"}
                   </p>
                   <p className="text-xs text-emerald-700 font-semibold mt-0.5 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Optimizada y lista para procesar con IA
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">Lista para procesar con IA</span>
                   </p>
                   <button
                     type="button"
@@ -447,10 +473,57 @@ function EstudioIaContent() {
                 </div>
               </div>
             )}
+
+            {/* Botones rápidos: Probar con foto de ejemplo (Zapatilla, Mate, Hamburguesa) */}
+            <div className="pt-3 border-t border-slate-100">
+              <p className="text-xs font-bold text-slate-700 mb-2">
+                ¿No tenés una foto a mano? Probar con foto de ejemplo en 1 clic:
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {DEMO_SAMPLE_PHOTOS.map((sample) => {
+                  const selected = activeSampleId === sample.id;
+                  const loading = loadingSampleId === sample.id;
+                  return (
+                    <button
+                      key={sample.id}
+                      type="button"
+                      disabled={Boolean(loadingSampleId) || generating}
+                      onClick={() => void handleSelectDemoSample(sample)}
+                      className={`p-2 rounded-xl border text-left transition-all flex flex-col items-center text-center gap-1.5 min-w-0 ${
+                        selected
+                          ? "border-brand-600 bg-brand-50 ring-1 ring-brand-500"
+                          : "border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300"
+                      }`}
+                    >
+                      <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-white border border-slate-200">
+                        <img
+                          src={sample.imageUrl}
+                          alt={`Foto casera de ejemplo: ${sample.label}`}
+                          className="w-full h-full object-cover"
+                        />
+                        {loading && (
+                          <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+                            <Loader2 className="w-4 h-4 animate-spin text-brand-600" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 w-full">
+                        <span className="block text-xs font-bold text-slate-900 truncate">
+                          {sample.label}
+                        </span>
+                        <span className="block text-[10px] text-slate-500 truncate">
+                          {sample.subtitle}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* PASO 2: ELEGIR ESTILO EN 1 CLIC */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
             <h2 className="font-display font-bold text-base text-slate-900 mb-3">
               2. Elegí el estilo en 1 clic
             </h2>
@@ -462,24 +535,28 @@ function EstudioIaContent() {
                     key={style.id}
                     type="button"
                     onClick={() => setStyleId(style.id)}
-                    className={`text-left rounded-xl p-3.5 border-2 transition-all ${
+                    className={`text-left rounded-xl p-3 border-2 transition-all flex items-start gap-3 min-w-0 ${
                       selected
                         ? "border-brand-600 bg-brand-50/60"
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span
-                        className={`w-7 h-7 rounded-lg border shrink-0 ${style.swatchClass}`}
-                      />
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                    <img
+                      src={style.previewImage}
+                      alt={style.previewAlt}
+                      className="w-14 h-14 rounded-lg object-cover border border-slate-200 bg-white shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mb-1">
                         {style.badge}
                       </span>
+                      <p className="font-bold text-sm text-slate-900 leading-tight">
+                        {style.name}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1 leading-snug line-clamp-2">
+                        {style.description}
+                      </p>
                     </div>
-                    <p className="font-bold text-sm text-slate-900">{style.name}</p>
-                    <p className="text-xs text-slate-600 mt-1 leading-snug">
-                      {style.description}
-                    </p>
                   </button>
                 );
               })}
@@ -487,7 +564,7 @@ function EstudioIaContent() {
           </div>
 
           {/* PASO 3: FORMATO DE SALIDA */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
             <h2 className="font-display font-bold text-base text-slate-900 mb-3">
               3. Formato de salida
             </h2>
@@ -499,19 +576,19 @@ function EstudioIaContent() {
                     key={ratio.id}
                     type="button"
                     onClick={() => setAspectRatio(ratio.id)}
-                    className={`text-left rounded-xl p-3.5 border-2 transition-all ${
+                    className={`text-left rounded-xl p-3 sm:p-3.5 border-2 transition-all min-w-0 ${
                       selected
                         ? "border-brand-600 bg-brand-50/60"
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 mb-1">
+                    <div className="flex items-center gap-2 mb-1">
                       <span
-                        className={`inline-block rounded border-2 ${
+                        className={`inline-block rounded border-2 shrink-0 ${
                           selected ? "border-brand-600 bg-brand-100" : "border-slate-400"
                         } ${ratio.id === "1:1" ? "w-5 h-5" : "w-3.5 h-6"}`}
                       />
-                      <span className="font-bold text-sm text-slate-900">
+                      <span className="font-bold text-sm text-slate-900 truncate">
                         {ratio.label}
                       </span>
                     </div>
@@ -525,7 +602,7 @@ function EstudioIaContent() {
           </div>
 
           {/* PANEL DE ACCIÓN (CRÉDITOS / PRUEBA GRATUITA BLINDADA) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
             {error && (
               <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -535,7 +612,7 @@ function EstudioIaContent() {
 
             {canUsePaidCredits ? (
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>
                     Créditos disponibles:{" "}
                     <strong className="text-slate-900">{aiCredits}</strong>
@@ -548,16 +625,16 @@ function EstudioIaContent() {
                   type="button"
                   disabled={generating || !sourceDataUrl}
                   onClick={() => void handleGenerate("paid")}
-                  className="w-full py-3.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-base flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors"
                 >
                   {generating ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-5 h-5 animate-spin shrink-0" />
                       Procesando tu foto...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-5 h-5" />
+                      <Sparkles className="w-5 h-5 shrink-0" />
                       Generar Foto Profesional (1 crédito)
                     </>
                   )}
@@ -567,7 +644,7 @@ function EstudioIaContent() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                    <ShieldCheck className="w-4 h-4" />
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
                     1 Prueba Gratis con descarga incluida
                   </span>
                   {trialQuota && (
@@ -628,21 +705,21 @@ function EstudioIaContent() {
                   type="button"
                   disabled={generating || sendingOtp || !sourceDataUrl}
                   onClick={() => void handleGenerate("trial")}
-                  className="w-full py-3.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-base flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors"
                 >
                   {generating || sendingOtp ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-5 h-5 animate-spin shrink-0" />
                       {sendingOtp ? "Enviando código..." : "Procesando tu foto gratis..."}
                     </>
                   ) : trialQuota?.otpRequired && !otpSent ? (
                     <>
-                      <Mail className="w-5 h-5" />
+                      <Mail className="w-5 h-5 shrink-0" />
                       Enviar código y generar foto gratis
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-5 h-5" />
+                      <Sparkles className="w-5 h-5 shrink-0" />
                       Generar 1 Foto IA Gratis (con descarga)
                     </>
                   )}
@@ -685,14 +762,14 @@ function EstudioIaContent() {
         </div>
 
         {/* COLUMNA DERECHA: Vista previa y resultado */}
-        <div className="lg:col-span-6 space-y-5">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-6 min-w-0 space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="font-display font-bold text-base text-slate-900">
                 {result ? "Resultado listo para publicar" : "Vista previa del estudio"}
               </h2>
               {result && (
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold shrink-0">
                   {result.width}×{result.height} px
                 </span>
               )}
@@ -712,7 +789,7 @@ function EstudioIaContent() {
                     onClick={handleDownloadResult}
                     className="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 shrink-0" />
                     Descargar Foto
                   </button>
 
@@ -721,7 +798,7 @@ function EstudioIaContent() {
                     onClick={() => handleSendToFlyers(result.imageDataUrl)}
                     className="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                   >
-                    <LayoutTemplate className="w-4 h-4" />
+                    <LayoutTemplate className="w-4 h-4 shrink-0" />
                     Armar Flyer con esta foto
                   </button>
                 </div>
@@ -731,18 +808,18 @@ function EstudioIaContent() {
                   onClick={() => void handleShareResult()}
                   className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center gap-2"
                 >
-                  <Share2 className="w-4 h-4" />
+                  <Share2 className="w-4 h-4 shrink-0" />
                   Compartir por WhatsApp / Redes
                 </button>
               </div>
             ) : (
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 min-h-[360px] flex flex-col items-center justify-center p-6 text-center">
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center p-5 sm:p-6 text-center">
                 {sourceDataUrl ? (
                   <div className="space-y-4 w-full">
                     <img
                       src={sourceDataUrl}
                       alt="Vista previa original"
-                      className="max-h-[320px] mx-auto rounded-xl object-contain bg-white border border-slate-200 p-2"
+                      className="max-h-[320px] max-w-full mx-auto rounded-xl object-contain bg-white border border-slate-200 p-2"
                     />
                     <p className="text-xs text-slate-600">
                       Estilo seleccionado:{" "}
@@ -761,8 +838,8 @@ function EstudioIaContent() {
                       Acá vas a ver el Antes y Después interactivo
                     </p>
                     <p className="text-xs text-slate-500 max-w-sm mt-1.5 leading-relaxed">
-                      Subí una foto casera a la izquierda y en pocos segundos la IA elimina el
-                      fondo desordenado y coloca tu producto con sombras reales.
+                      Subí una foto casera o tocá uno de los ejemplos (Zapatilla, Mate o
+                      Hamburguesa) y la IA coloca el producto en el estilo elegido.
                     </p>
                   </>
                 )}
@@ -772,7 +849,7 @@ function EstudioIaContent() {
 
           {/* Historial reciente de la cuenta */}
           {generations.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-5">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
               <h3 className="font-display font-bold text-sm text-slate-900 mb-3">
                 Tus fotos generadas recientemente
               </h3>
@@ -780,7 +857,7 @@ function EstudioIaContent() {
                 {generations.slice(0, 6).map((gen) => (
                   <div
                     key={gen.id}
-                    className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col"
+                    className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col min-w-0"
                   >
                     <div className="aspect-square bg-white p-1.5">
                       <img

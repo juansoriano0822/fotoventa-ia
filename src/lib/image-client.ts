@@ -43,6 +43,24 @@ export async function compressImageFileToDataUrl(
   });
 }
 
+/**
+ * Carga una imagen local pública (ej. /examples/demo-zapatilla.jpg) y la convierte
+ * en Data URL JPEG lista para enviar al Estudio IA con 1 clic.
+ */
+export async function loadPublicImageAsDataUrl(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error("No pudimos cargar la foto de ejemplo.");
+  }
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No pudimos leer la foto de ejemplo."));
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   const res = await fetch(dataUrl);
   return res.blob();

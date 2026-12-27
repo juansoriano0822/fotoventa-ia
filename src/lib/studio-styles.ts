@@ -15,8 +15,19 @@ export interface StudioStyleConfig {
   idealFor: string;
   swatchClass: string;
   accentColor: string;
+  previewImage: string;
+  previewAlt: string;
   /** Prompt profesional en inglés sin caracteres especiales (compatible con Bria / IC-Light / Flux) */
   scenePrompt: string;
+}
+
+export interface DemoSamplePhoto {
+  id: "zapatilla" | "mate" | "hamburguesa";
+  label: string;
+  subtitle: string;
+  imageUrl: string;
+  fileName: string;
+  recommendedStyle: StudioStyleId;
 }
 
 export interface AspectRatioConfig {
@@ -40,6 +51,8 @@ export const STUDIO_STYLES: StudioStyleConfig[] = [
     idealFor: "Catálogo, Mercado Libre, Tiendanube, bazar, electrónica y herramientas",
     swatchClass: "bg-white border-slate-300",
     accentColor: "#f59e0b",
+    previewImage: "/examples/estilo-mercado-libre.jpg",
+    previewAlt: "Zapatilla deportiva sobre fondo blanco puro #FFFFFF con sombra suave",
     scenePrompt:
       "Pure seamless white photography studio cyclorama background with soft natural contact shadow beneath the product, clean neutral commercial e-commerce lighting",
   },
@@ -53,6 +66,8 @@ export const STUDIO_STYLES: StudioStyleConfig[] = [
     idealFor: "Cosmética, mates, accesorios, perfumes, indumentaria y decoración",
     swatchClass: "bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 border-stone-300",
     accentColor: "#a8a29e",
+    previewImage: "/examples/estilo-minimalista.jpg",
+    previewAlt: "Mate artesanal argentino sobre mármol claro con luz de estudio minimalista",
     scenePrompt:
       "Minimalist luxury product photography studio on a smooth white Carrara marble and light oak wood surface, soft diffused professional softbox studio lighting, gentle natural shadow underneath, clean warm neutral backdrop, commercial editorial photography, sharp focus",
   },
@@ -66,6 +81,8 @@ export const STUDIO_STYLES: StudioStyleConfig[] = [
     idealFor: "Hamburguesas, empanadas, tortas, pastelería, cafetería y bebidas",
     swatchClass: "bg-gradient-to-br from-amber-900 via-orange-950 to-stone-900 border-amber-700",
     accentColor: "#ea580c",
+    previewImage: "/examples/estilo-gastronomia.jpg",
+    previewAlt: "Hamburguesa gourmet con papas sobre mesa rústica cálida con luz apetitosa",
     scenePrompt:
       "Warm rustic dark oak wooden dining table in an artisanal gourmet restaurant, appetizing golden directional side lighting, subtle warm bokeh bistro background, natural soft contact shadow under the product, commercial food delivery photography, rich natural colors",
   },
@@ -79,6 +96,8 @@ export const STUDIO_STYLES: StudioStyleConfig[] = [
     idealFor: "Zapatillas, ropa urbana, mochilas, auriculares, celulares y accesorios",
     swatchClass: "bg-gradient-to-br from-slate-700 via-zinc-600 to-amber-200 border-slate-500",
     accentColor: "#0ea5e9",
+    previewImage: "/examples/estilo-urbano.jpg",
+    previewAlt: "Mochila urbana negra moderna en escena arquitectónica con luz natural",
     scenePrompt:
       "Modern contemporary urban lifestyle scene resting on a sleek textured architectural concrete surface with soft warm sunlight shadows, stylish minimal boutique atmosphere, shallow depth of field background, commercial fashion and tech product photography",
   },
@@ -90,6 +109,33 @@ export const STUDIO_STYLE_MAP: Record<StudioStyleId, StudioStyleConfig> = {
   gastronomia: STUDIO_STYLES[2],
   lifestyle_urbano: STUDIO_STYLES[3],
 };
+
+export const DEMO_SAMPLE_PHOTOS: DemoSamplePhoto[] = [
+  {
+    id: "zapatilla",
+    label: "Zapatilla",
+    subtitle: "Fondo Mercado Libre",
+    imageUrl: "/examples/demo-zapatilla.jpg",
+    fileName: "ejemplo-zapatilla.jpg",
+    recommendedStyle: "mercado_libre",
+  },
+  {
+    id: "mate",
+    label: "Mate",
+    subtitle: "Estudio Minimalista",
+    imageUrl: "/examples/demo-mate.jpg",
+    fileName: "ejemplo-mate.jpg",
+    recommendedStyle: "estudio_minimalista",
+  },
+  {
+    id: "hamburguesa",
+    label: "Hamburguesa",
+    subtitle: "Gastronomía",
+    imageUrl: "/examples/demo-hamburguesa.jpg",
+    fileName: "ejemplo-hamburguesa.jpg",
+    recommendedStyle: "gastronomia",
+  },
+];
 
 export const ASPECT_RATIOS: AspectRatioConfig[] = [
   {

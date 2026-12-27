@@ -8,7 +8,7 @@ export function Footer() {
   const { openRecoverModal, triggerPwaInstall, isInstalledPwa } = useAppStore();
 
   return (
-    <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16">
+    <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16 w-full max-w-full overflow-x-hidden">
       <div className="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2.5 mb-3">
