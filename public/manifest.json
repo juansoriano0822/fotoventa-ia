@@ -1,0 +1,53 @@
+{
+  "name": "FotoVenta IA — Estudio de Fotos y Flyers",
+  "short_name": "FotoVenta IA",
+  "description": "Convertí fotos caseras del celular en fotos de catálogo para Mercado Libre, Instagram y WhatsApp + creador de flyers exprés en pesos argentinos.",
+  "start_url": "/estudio-ia",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#ea580c",
+  "lang": "es-AR",
+  "categories": ["business", "photo", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Estudio IA de Fotos",
+      "short_name": "Estudio IA",
+      "url": "/estudio-ia",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Creador de Flyers",
+      "short_name": "Flyers",
+      "url": "/flyers",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Packs en Pesos",
+      "short_name": "Precios",
+      "url": "/precios",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
