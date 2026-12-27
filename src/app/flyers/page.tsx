@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
+  buildFlyerShareText,
   createSampleProductDataUrl,
   FLYER_TEMPLATES,
   FlyerConfig,
@@ -38,7 +39,7 @@ const INITIAL_CONFIG: FlyerConfig = {
   promoTag: "Envío Gratis",
   whatsapp: "11 5555-4444",
   instagram: "@tutienda.ar",
-  imageFit: "contain",
+  imageFit: "cover",
   imageZoom: 1,
   imageOffsetX: 0,
   imageOffsetY: 0,
@@ -178,10 +179,18 @@ function FlyersEditorContent() {
     if (!blob) return;
 
     const file = new File([blob], "flyer-fotoventa.png", { type: "image/png" });
+    const shareText = buildFlyerShareText(config);
+
+    // Copiamos también el texto sugerido al portapapeles de respaldo (útil si el celular comparte solo imagen)
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareText).catch(() => {});
+    }
+
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: config.title || "Oferta",
+          text: shareText,
           files: [file],
         });
         if (!flyersUnlimited) {
@@ -189,10 +198,35 @@ function FlyersEditorContent() {
         }
         return;
       }
-    } catch {
-      // Usuario canceló o navegador no soporta compartir archivos
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+      // Algunos navegadores móviles rechazan combinar text + files; reintentamos con el archivo y texto ya copiado
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+          });
+          if (!flyersUnlimited) {
+            recordFreeFlyerDownload();
+          }
+          setDownloadedNotice(
+            "Flyer compartido. También copiamos el texto con precio y link wa.me por si querés pegarlo."
+          );
+          setTimeout(() => setDownloadedNotice(null), 5000);
+          return;
+        }
+      } catch {
+        // Fallback a descarga directa
+      }
     }
+
     handleDownloadPng();
+    setDownloadedNotice(
+      "¡Flyer descargado y texto sugerido (con precio y link wa.me) copiado al portapapeles!"
+    );
+    setTimeout(() => setDownloadedNotice(null), 5000);
   }
 
   return (
@@ -390,6 +424,23 @@ function FlyersEditorContent() {
               <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
                 <button
                   type="button"
+                  onClick={() =>
+                    setConfig((p) => ({
+                      ...p,
+                      imageFit: "cover",
+                      imageZoom: Math.max(1, p.imageZoom),
+                    }))
+                  }
+                  className={`px-3 py-1.5 rounded-lg ${
+                    config.imageFit === "cover"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-600"
+                  }`}
+                >
+                  Rellenar marco
+                </button>
+                <button
+                  type="button"
                   onClick={() => setConfig((p) => ({ ...p, imageFit: "contain" }))}
                   className={`px-3 py-1.5 rounded-lg ${
                     config.imageFit === "contain"
@@ -398,17 +449,6 @@ function FlyersEditorContent() {
                   }`}
                 >
                   Ajustar entera
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfig((p) => ({ ...p, imageFit: "cover" }))}
-                  className={`px-3 py-1.5 rounded-lg ${
-                    config.imageFit === "cover"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600"
-                  }`}
-                >
-                  Rellenar marco
                 </button>
               </div>
             </div>
@@ -423,8 +463,8 @@ function FlyersEditorContent() {
                 <span className="font-semibold">Zoom ({Math.round(config.imageZoom * 100)}%)</span>
                 <input
                   type="range"
-                  min={0.75}
-                  max={1.6}
+                  min={config.imageFit === "cover" ? 1 : 0.75}
+                  max={2}
                   step={0.05}
                   value={config.imageZoom}
                   onChange={(e) =>
@@ -438,8 +478,8 @@ function FlyersEditorContent() {
                 <span className="font-semibold">Mover horizontal</span>
                 <input
                   type="range"
-                  min={-80}
-                  max={80}
+                  min={-100}
+                  max={100}
                   step={4}
                   value={config.imageOffsetX}
                   onChange={(e) =>
@@ -470,8 +510,8 @@ function FlyersEditorContent() {
                 </div>
                 <input
                   type="range"
-                  min={-80}
-                  max={80}
+                  min={-100}
+                  max={100}
                   step={4}
                   value={config.imageOffsetY}
                   onChange={(e) =>

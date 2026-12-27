@@ -101,6 +101,160 @@ export function formatFlyerPrice(raw: string): string {
   return trimmed.startsWith("$") ? trimmed : `$ ${trimmed}`;
 }
 
+/**
+ * Normaliza un número de WhatsApp argentino al formato oficial de enlace clicable wa.me.
+ * Ejemplos: "11 5555-4444" -> "https://wa.me/5491155554444", "0351 15 612-3456" -> "https://wa.me/5493516123456".
+ */
+export function buildWhatsAppMeUrl(rawPhone: string): string | null {
+  let digits = (rawPhone || "").replace(/\D/g, "");
+  if (digits.length < 8) return null;
+
+  // Quitar prefijo internacional 00 o prefijo interurbano argentino 0
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+  if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+
+  // Ya incluye código de país Argentina con 9 móvil
+  if (digits.startsWith("549") && digits.length >= 12 && digits.length <= 13) {
+    return `https://wa.me/${digits}`;
+  }
+
+  // Incluye 54 sin el 9 móvil (ej. 541155554444 -> 5491155554444)
+  if (digits.startsWith("54") && !digits.startsWith("549") && digits.length === 12) {
+    return `https://wa.me/549${digits.slice(2)}`;
+  }
+
+  // Formato local argentino con "15" tras el código de área (12 dígitos -> 10 dígitos)
+  if (digits.length === 12) {
+    if (digits.startsWith("1115")) {
+      digits = `11${digits.slice(4)}`;
+    } else if (digits.slice(3, 5) === "15") {
+      digits = `${digits.slice(0, 3)}${digits.slice(5)}`;
+    } else if (digits.slice(4, 6) === "15") {
+      digits = `${digits.slice(0, 4)}${digits.slice(6)}`;
+    }
+  }
+
+  // Celular argentino de 10 dígitos (ej. 1155554444 o 3516123456)
+  if (digits.length === 10) {
+    return `https://wa.me/549${digits}`;
+  }
+
+  return `https://wa.me/${digits}`;
+}
+
+/**
+ * Arma el texto comercial sugerido para compartir junto al flyer por WhatsApp,
+ * incluyendo título, precio en pesos y enlace clicable wa.me del comercio.
+ */
+export function buildFlyerShareText(
+  config: Pick<
+    FlyerConfig,
+    "title" | "subtitle" | "price" | "oldPrice" | "promoTag" | "whatsapp" | "instagram"
+  >
+): string {
+  const lines: string[] = [];
+  const promo = config.promoTag.trim();
+  const title = config.title.trim() || "Oferta destacada";
+  const subtitle = config.subtitle.trim();
+  const formattedPrice = formatFlyerPrice(config.price);
+  const formattedOldPrice = formatFlyerPrice(config.oldPrice);
+  const waUrl = buildWhatsAppMeUrl(config.whatsapp);
+  const igRaw = config.instagram.trim();
+  const ig = igRaw ? (igRaw.startsWith("@") ? igRaw : `@${igRaw}`) : "";
+
+  if (promo) {
+    lines.push(`🔥 *${promo.toUpperCase()}*`);
+  }
+  lines.push(`*${title}*`);
+  if (subtitle) {
+    lines.push(subtitle);
+  }
+  if (formattedPrice) {
+    lines.push(
+      formattedOldPrice
+        ? `💰 Precio: *${formattedPrice}* (Antes ${formattedOldPrice})`
+        : `💰 Precio: *${formattedPrice}*`
+    );
+  }
+
+  const contactLines: string[] = [];
+  if (waUrl) {
+    contactLines.push(`📲 Pedidos y consultas por WhatsApp: ${waUrl}`);
+  } else if (config.whatsapp.trim()) {
+    contactLines.push(`📲 WhatsApp: ${config.whatsapp.trim()}`);
+  }
+  if (ig) {
+    contactLines.push(`📸 Instagram: ${ig}`);
+  }
+
+  if (contactLines.length > 0) {
+    lines.push("", ...contactLines);
+  }
+
+  return lines.join("\n");
+}
+
+export interface ProductDrawRect {
+  dx: number;
+  dy: number;
+  drawW: number;
+  drawH: number;
+}
+
+/**
+ * Calcula posición y escala de la foto dentro del marco del flyer.
+ * Por defecto usa relleno completo (object-fit: cover centrado) para eliminar
+ * márgenes blancos laterales en fotos verticales 9:16, permitiendo desplazar
+ * vertical/horizontalmente dentro de la foto sin abrir huecos blancos.
+ */
+export function computeProductPhotoDrawRect(params: {
+  imgWidth: number;
+  imgHeight: number;
+  box: { x: number; y: number; w: number; h: number };
+  imageFit: "contain" | "cover";
+  imageZoom: number;
+  imageOffsetX: number;
+  imageOffsetY: number;
+}): ProductDrawRect {
+  const { imgWidth: iw, imgHeight: ih, box, imageFit, imageZoom, imageOffsetX, imageOffsetY } =
+    params;
+
+  if (imageFit === "contain") {
+    const baseScale = Math.min((box.w * 0.92) / iw, (box.h * 0.92) / ih);
+    const zoom = Math.max(0.7, Math.min(2.0, imageZoom || 1));
+    const drawW = iw * baseScale * zoom;
+    const drawH = ih * baseScale * zoom;
+    return {
+      dx: box.x + (box.w - drawW) / 2 + (imageOffsetX || 0) * 2.4,
+      dy: box.y + (box.h - drawH) / 2 + (imageOffsetY || 0) * 2.4,
+      drawW,
+      drawH,
+    };
+  }
+
+  // Modo cover (por defecto): cubre el 100% del área del marco sin franjas vacías
+  const baseScale = Math.max(box.w / iw, box.h / ih);
+  const zoom = Math.max(1, Math.min(2.2, imageZoom || 1));
+  const drawW = iw * baseScale * zoom;
+  const drawH = ih * baseScale * zoom;
+
+  const clampedOffX = Math.max(-100, Math.min(100, imageOffsetX || 0));
+  const clampedOffY = Math.max(-100, Math.min(100, imageOffsetY || 0));
+  const maxPanX = Math.max(0, (drawW - box.w) / 2);
+  const maxPanY = Math.max(0, (drawH - box.h) / 2);
+
+  return {
+    dx: box.x + (box.w - drawW) / 2 + (clampedOffX / 100) * maxPanX,
+    dy: box.y + (box.h - drawH) / 2 + (clampedOffY / 100) * maxPanY,
+    drawW,
+    drawH,
+  };
+}
+
 export function createSampleProductDataUrl(): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
     <defs>
@@ -214,17 +368,15 @@ function drawProductPhoto(
   ctx.clip();
 
   if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
-    const baseScale =
-      config.imageFit === "cover"
-        ? Math.max(box.w / iw, box.h / ih)
-        : Math.min((box.w * 0.92) / iw, (box.h * 0.92) / ih);
-    const scale = baseScale * Math.max(0.7, Math.min(1.8, config.imageZoom || 1));
-    const drawW = iw * scale;
-    const drawH = ih * scale;
-    const dx = box.x + (box.w - drawW) / 2 + (config.imageOffsetX || 0) * 2.4;
-    const dy = box.y + (box.h - drawH) / 2 + (config.imageOffsetY || 0) * 2.4;
+    const { dx, dy, drawW, drawH } = computeProductPhotoDrawRect({
+      imgWidth: img.naturalWidth,
+      imgHeight: img.naturalHeight,
+      box,
+      imageFit: config.imageFit,
+      imageZoom: config.imageZoom,
+      imageOffsetX: config.imageOffsetX,
+      imageOffsetY: config.imageOffsetY,
+    });
     ctx.drawImage(img, dx, dy, drawW, drawH);
   } else {
     ctx.fillStyle = "#94a3b8";
