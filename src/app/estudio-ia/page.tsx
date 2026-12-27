@@ -52,6 +52,7 @@ function EstudioIaContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     hydrated,
@@ -403,7 +404,21 @@ function EstudioIaContent() {
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => void handleFileSelected(e.target.files?.[0])}
+              onChange={(e) => {
+                void handleFileSelected(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                void handleFileSelected(e.target.files?.[0]);
+                e.target.value = "";
+              }}
             />
 
             {!sourceDataUrl ? (
@@ -418,34 +433,40 @@ function EstudioIaContent() {
                   setDragOver(false);
                   void handleFileSelected(e.dataTransfer.files?.[0]);
                 }}
-                onClick={() => fileInputRef.current?.click()}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    fileInputRef.current?.click();
-                  }
-                }}
-                className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-colors ${
+                className={`border-2 border-dashed rounded-2xl p-5 sm:p-7 text-center transition-colors ${
                   dragOver
                     ? "border-brand-500 bg-brand-50"
-                    : "border-slate-300 bg-slate-50 hover:border-brand-400 hover:bg-brand-50/40"
+                    : "border-slate-300 bg-slate-50 hover:border-brand-400"
                 }`}
               >
                 <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mb-3">
                   <ImagePlus className="w-6 h-6 sm:w-7 sm:h-7" />
                 </div>
                 <p className="font-bold text-slate-900 text-sm sm:text-base">
-                  Tocá acá para elegir de tu galería o sacar foto
+                  Elegí una foto de tu galería o sacala directo con la cámara
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
                   Ropa, zapatillas, comida, mates, electrónica, cosmética o herramientas
                   (JPG, PNG, WEBP)
                 </p>
-                <span className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
-                  <Upload className="w-3.5 h-3.5" />
-                  Seleccionar foto
-                </span>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors"
+                  >
+                    <Upload className="w-4 h-4 shrink-0" />
+                    Elegir de galería
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition-colors"
+                  >
+                    <Camera className="w-4 h-4 shrink-0" />
+                    Sacar foto con cámara
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -462,14 +483,24 @@ function EstudioIaContent() {
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">Lista para procesar con IA</span>
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 underline"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    Subir otra foto
-                  </button>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 underline"
+                    >
+                      <Upload className="w-3.5 h-3.5 shrink-0" />
+                      Elegir de galería
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 underline"
+                    >
+                      <Camera className="w-3.5 h-3.5 shrink-0" />
+                      Sacar foto con cámara
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

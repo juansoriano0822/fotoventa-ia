@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  Camera,
   CheckCircle2,
   Download,
   ImagePlus,
@@ -47,6 +48,7 @@ function FlyersEditorContent() {
   const searchParams = useSearchParams();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     hydrated,
@@ -347,19 +349,44 @@ function FlyersEditorContent() {
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => void handleFileUpload(e.target.files?.[0])}
+              onChange={(e) => {
+                void handleFileUpload(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                void handleFileUpload(e.target.files?.[0]);
+                e.target.value = "";
+              }}
             />
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors"
               >
-                <ImagePlus className="w-4 h-4" />
-                Subir foto de mi producto
+                <ImagePlus className="w-4 h-4 shrink-0" />
+                Elegir de galería
               </button>
 
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors"
+              >
+                <Camera className="w-4 h-4 shrink-0" />
+                Sacar foto con cámara
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
                 <button
                   type="button"
