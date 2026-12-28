@@ -2,8 +2,11 @@ import { Mail, MessageCircle, RefreshCw } from "lucide-react";
 import Link from "next/link";
 
 export default function ContactoPage() {
+  const envEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
   const supportEmail =
-    process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "soporte@fotoventa.com.ar";
+    envEmail && envEmail.toLowerCase() !== "soporte@fotoventa.com.ar"
+      ? envEmail
+      : "servimarketapp@gmail.com";
   const supportWhatsapp = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "";
 
   return (

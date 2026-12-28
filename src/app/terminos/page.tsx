@@ -1,6 +1,9 @@
 export default function TerminosPage() {
+  const envEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
   const supportEmail =
-    process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "soporte@fotoventa.com.ar";
+    envEmail && envEmail.toLowerCase() !== "soporte@fotoventa.com.ar"
+      ? envEmail
+      : "servimarketapp@gmail.com";
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
@@ -42,7 +45,13 @@ export default function TerminosPage() {
           <h2 className="font-bold text-slate-900">4. Contacto</h2>
           <p>
             Ante cualquier inconveniente técnico o de acreditación, escribinos a{" "}
-            <strong>{supportEmail}</strong>.
+            <a
+              href={`mailto:${supportEmail}`}
+              className="font-bold text-brand-600 hover:text-brand-700 underline underline-offset-2"
+            >
+              {supportEmail}
+            </a>
+            .
           </p>
         </section>
       </div>

@@ -6,6 +6,11 @@ import { useAppStore } from "@/lib/app-store";
 
 export function Footer() {
   const { openRecoverModal, triggerPwaInstall, isInstalledPwa } = useAppStore();
+  const envEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  const supportEmail =
+    envEmail && envEmail.toLowerCase() !== "soporte@fotoventa.com.ar"
+      ? envEmail
+      : "servimarketapp@gmail.com";
 
   return (
     <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16 w-full max-w-full overflow-x-hidden">
@@ -84,6 +89,14 @@ export function Footer() {
               <Link href="/privacidad" className="hover:text-white transition-colors">
                 Política de Privacidad
               </Link>
+            </li>
+            <li>
+              <a
+                href={`mailto:${supportEmail}`}
+                className="text-brand-400 hover:text-brand-300 transition-colors break-all"
+              >
+                {supportEmail}
+              </a>
             </li>
           </ul>
         </div>
