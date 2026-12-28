@@ -29,7 +29,7 @@ export const CREDIT_PACKS: CreditPack[] = [
     flyersUnlimited: true,
     features: [
       "10 fotos de producto con IA en alta definición",
-      "Los 4 estilos en 1 clic (Mercado Libre, Estudio, Gastro, Lifestyle)",
+      "Los 5 estilos en 1 clic (Mercado Libre, Estudio, Gastro, Urbano y Sin Fondo PNG)",
       "Formatos 1:1 y 9:16 listos para publicar",
       "Creador de Flyers Sin IA ilimitado",
       "Los créditos no vencen nunca",

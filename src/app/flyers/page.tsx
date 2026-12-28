@@ -27,7 +27,11 @@ import {
 import { AspectRatioId } from "@/lib/studio-styles";
 import { FREE_FLYER_DOWNLOADS_LIMIT } from "@/lib/pricing";
 import { useAppStore } from "@/lib/app-store";
-import { compressImageFileToDataUrl, triggerFileDownload } from "@/lib/image-client";
+import {
+  compressImageFileToDataUrl,
+  detectImageHasTransparency,
+  triggerFileDownload,
+} from "@/lib/image-client";
 
 const INITIAL_CONFIG: FlyerConfig = {
   template: "oferta_roja",
@@ -40,6 +44,7 @@ const INITIAL_CONFIG: FlyerConfig = {
   whatsapp: "11 5555-4444",
   instagram: "@tutienda.ar",
   imageFit: "cover",
+  isTransparentPng: false,
   imageZoom: 1,
   imageOffsetX: 0,
   imageOffsetY: 0,
@@ -87,7 +92,7 @@ function FlyersEditorContent() {
     }
   }, [pendingFlyerImage, imageSrc]);
 
-  // Cargar objeto HTMLImageElement para dibujar en Canvas
+  // Cargar objeto HTMLImageElement para dibujar en Canvas y detectar transparencia PNG
   useEffect(() => {
     if (!imageSrc) {
       setLoadedImg(null);
@@ -97,7 +102,16 @@ function FlyersEditorContent() {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      if (!cancelled) setLoadedImg(img);
+      if (cancelled) return;
+      const isTransparent =
+        !imageSrc.startsWith("data:image/jpeg") && detectImageHasTransparency(img);
+      setLoadedImg(img);
+      setConfig((prev) => ({
+        ...prev,
+        isTransparentPng: isTransparent,
+        imageFit: isTransparent ? "contain" : "cover",
+        imageZoom: isTransparent ? prev.imageZoom : Math.max(1, prev.imageZoom),
+      }));
     };
     img.onerror = () => {
       if (!cancelled) setLoadedImg(null);
@@ -420,37 +434,17 @@ function FlyersEditorContent() {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setConfig((p) => ({
-                      ...p,
-                      imageFit: "cover",
-                      imageZoom: Math.max(1, p.imageZoom),
-                    }))
-                  }
-                  className={`px-3 py-1.5 rounded-lg ${
-                    config.imageFit === "cover"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600"
-                  }`}
-                >
-                  Rellenar marco
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfig((p) => ({ ...p, imageFit: "contain" }))}
-                  className={`px-3 py-1.5 rounded-lg ${
-                    config.imageFit === "contain"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600"
-                  }`}
-                >
-                  Ajustar entera
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              {config.isTransparentPng ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  PNG transparente detectado · Fondo limpio sin deformar
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                  Encuadre completo (cover) · Sin márgenes blancos vacíos
+                </span>
+              )}
             </div>
 
             {uploadError && (
@@ -463,8 +457,8 @@ function FlyersEditorContent() {
                 <span className="font-semibold">Zoom ({Math.round(config.imageZoom * 100)}%)</span>
                 <input
                   type="range"
-                  min={config.imageFit === "cover" ? 1 : 0.75}
-                  max={2}
+                  min={config.isTransparentPng ? 0.75 : 1}
+                  max={2.2}
                   step={0.05}
                   value={config.imageZoom}
                   onChange={(e) =>

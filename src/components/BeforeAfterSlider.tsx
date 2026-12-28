@@ -7,12 +7,14 @@ interface BeforeAfterSliderProps {
   beforeUrl: string;
   afterUrl: string;
   aspectRatio?: "1:1" | "9:16";
+  isTransparent?: boolean;
 }
 
 export function BeforeAfterSlider({
   beforeUrl,
   afterUrl,
   aspectRatio = "1:1",
+  isTransparent = false,
 }: BeforeAfterSliderProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [percent, setPercent] = useState(50);
@@ -41,15 +43,25 @@ export function BeforeAfterSlider({
         }}
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
-        className={`relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white select-none touch-none cursor-ew-resize mx-auto ${
-          aspectRatio === "9:16" ? "aspect-[9/16] max-w-[340px]" : "aspect-square max-w-[520px]"
+        className={`relative w-full overflow-hidden rounded-2xl border border-slate-200 select-none touch-none cursor-ew-resize mx-auto ${
+          isTransparent ? "bg-checkerboard" : "bg-white"
+        } ${
+          aspectRatio === "9:16"
+            ? "aspect-[9/16] max-w-[340px]"
+            : "aspect-square max-w-[520px]"
         }`}
       >
         {/* Después (Resultado IA) */}
         <img
           src={afterUrl}
-          alt="Resultado profesional con IA"
-          className="absolute inset-0 w-full h-full object-contain bg-white pointer-events-none"
+          alt={
+            isTransparent
+              ? "Producto recortado sin fondo (PNG transparente)"
+              : "Resultado profesional con IA"
+          }
+          className={`absolute inset-0 w-full h-full object-contain pointer-events-none ${
+            isTransparent ? "bg-transparent" : "bg-white"
+          }`}
         />
 
         {/* Antes (Foto original) recortada por porcentaje */}
@@ -68,8 +80,12 @@ export function BeforeAfterSlider({
         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-[11px] font-bold pointer-events-none">
           Original
         </span>
-        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold pointer-events-none">
-          FotoVenta IA
+        <span
+          className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-white text-[11px] font-bold pointer-events-none ${
+            isTransparent ? "bg-emerald-600" : "bg-brand-600"
+          }`}
+        >
+          {isTransparent ? "PNG Transparente" : "FotoVenta IA"}
         </span>
 
         {/* Línea divisoria + handle */}
@@ -104,7 +120,7 @@ export function BeforeAfterSlider({
           onClick={() => setPercent(5)}
           className="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold"
         >
-          Ver Resultado IA
+          {isTransparent ? "Ver Sin Fondo" : "Ver Resultado IA"}
         </button>
       </div>
     </div>

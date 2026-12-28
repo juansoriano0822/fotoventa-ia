@@ -6,8 +6,7 @@ import {
 import {
   ASPECT_RATIO_MAP,
   AspectRatioId,
-  STUDIO_STYLE_MAP,
-  StudioStyleId,
+  resolveStudioStyleId,
 } from "@/lib/studio-styles";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import {
@@ -33,7 +32,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const imageDataUrl =
       typeof body.imageDataUrl === "string" ? body.imageDataUrl : "";
-    const styleId = body.style as StudioStyleId;
+    const styleId = resolveStudioStyleId(body.style);
     const aspectRatio = (body.aspectRatio || "1:1") as AspectRatioId;
     const mode = body.mode === "trial" ? "trial" : "paid";
     const userId =
@@ -41,7 +40,7 @@ export async function POST(req: NextRequest) {
         ? body.userId.trim().slice(0, 100)
         : `fv_usr_${Date.now()}`;
 
-    if (!STUDIO_STYLE_MAP[styleId]) {
+    if (!styleId) {
       return NextResponse.json(
         { error: "Estilo fotográfico no válido." },
         { status: 400 }
@@ -291,6 +290,8 @@ export async function POST(req: NextRequest) {
       remoteImageUrl: result.remoteImageUrl,
       width: result.width,
       height: result.height,
+      mimeType: result.mimeType,
+      isTransparent: result.isTransparent,
       style: styleId,
       aspectRatio,
       pipeline: result.pipeline,

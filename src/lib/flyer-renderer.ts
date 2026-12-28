@@ -70,7 +70,8 @@ export interface FlyerConfig {
   whatsapp: string;
   instagram: string;
   imageFit: "contain" | "cover";
-  imageZoom: number; // 0.8 a 1.5
+  isTransparentPng?: boolean;
+  imageZoom: number; // 1.0 a 2.2 (0.75 a 2.0 en PNG transparente)
   imageOffsetX: number; // -100 a 100
   imageOffsetY: number; // -100 a 100
 }
@@ -207,24 +208,33 @@ export interface ProductDrawRect {
 
 /**
  * Calcula posición y escala de la foto dentro del marco del flyer.
- * Por defecto usa relleno completo (object-fit: cover centrado) para eliminar
- * márgenes blancos laterales en fotos verticales 9:16, permitiendo desplazar
- * vertical/horizontalmente dentro de la foto sin abrir huecos blancos.
+ * - Para fotos normales (opacas, incluyendo verticales 9:16): SIEMPRE dibuja en modo `cover`
+ *   cubriendo el 100% del recuadro sin dejar franjas blancas vacías (con sangrado de 2px anti-aliasing).
+ * - Para recortes PNG transparentes (`sin-fondo`): mantiene proporción exacta dentro de la tarjeta
+ *   sin deformar ni cortar el producto sobre el fondo limpio del flyer.
  */
 export function computeProductPhotoDrawRect(params: {
   imgWidth: number;
   imgHeight: number;
   box: { x: number; y: number; w: number; h: number };
-  imageFit: "contain" | "cover";
+  imageFit?: "contain" | "cover";
+  isTransparentPng?: boolean;
   imageZoom: number;
   imageOffsetX: number;
   imageOffsetY: number;
 }): ProductDrawRect {
-  const { imgWidth: iw, imgHeight: ih, box, imageFit, imageZoom, imageOffsetX, imageOffsetY } =
-    params;
+  const {
+    imgWidth: iw,
+    imgHeight: ih,
+    box,
+    isTransparentPng = false,
+    imageZoom,
+    imageOffsetX,
+    imageOffsetY,
+  } = params;
 
-  if (imageFit === "contain") {
-    const baseScale = Math.min((box.w * 0.92) / iw, (box.h * 0.92) / ih);
+  if (isTransparentPng) {
+    const baseScale = Math.min((box.w * 0.88) / iw, (box.h * 0.88) / ih);
     const zoom = Math.max(0.7, Math.min(2.0, imageZoom || 1));
     const drawW = iw * baseScale * zoom;
     const drawH = ih * baseScale * zoom;
@@ -236,8 +246,10 @@ export function computeProductPhotoDrawRect(params: {
     };
   }
 
-  // Modo cover (por defecto): cubre el 100% del área del marco sin franjas vacías
-  const baseScale = Math.max(box.w / iw, box.h / ih);
+  // Modo cover obligatorio para fotos opacas: cubre 100% del recuadro (+2px sangrado) sin franjas blancas
+  const bleedW = box.w + 2;
+  const bleedH = box.h + 2;
+  const baseScale = Math.max(bleedW / iw, bleedH / ih);
   const zoom = Math.max(1, Math.min(2.2, imageZoom || 1));
   const drawW = iw * baseScale * zoom;
   const drawH = ih * baseScale * zoom;
@@ -373,6 +385,7 @@ function drawProductPhoto(
       imgHeight: img.naturalHeight,
       box,
       imageFit: config.imageFit,
+      isTransparentPng: Boolean(config.isTransparentPng),
       imageZoom: config.imageZoom,
       imageOffsetX: config.imageOffsetX,
       imageOffsetY: config.imageOffsetY,

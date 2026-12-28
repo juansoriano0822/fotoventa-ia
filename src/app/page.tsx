@@ -42,8 +42,10 @@ export default function HomePage() {
             <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
               Subí la foto de tu producto, elegí el estilo (Fondo Blanco Mercado Libre{" "}
               <span className="font-semibold text-slate-800">1200×1200 #FFFFFF</span>,
-              Estudio, Gastronomía o Urbano) y armá flyers publicitarios con precio en
-              pesos en segundos. <strong>Sin registrarte ni crear contraseñas.</strong>
+              Estudio, Gastronomía, Urbano o{" "}
+              <span className="font-semibold text-slate-800">Sin Fondo PNG</span>) y armá
+              flyers publicitarios con precio en pesos en segundos.{" "}
+              <strong>Sin registrarte ni crear contraseñas.</strong>
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -157,7 +159,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4 ESTILOS IA EN 1 CLIC — CON IMÁGENES REALES DE MUESTRA */}
+      {/* 5 ESTILOS IA EN 1 CLIC — CON IMÁGENES REALES DE MUESTRA */}
       <section className="max-w-6xl w-full mx-auto px-4 py-12 sm:py-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="min-w-0">
@@ -165,7 +167,7 @@ export default function HomePage() {
               1. Estudio de Fotos con IA
             </span>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-              4 estilos profesionales en 1 clic, sin escribir prompts
+              5 estilos profesionales en 1 clic, sin escribir prompts
             </h2>
           </div>
           <Link
@@ -177,7 +179,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {STUDIO_STYLES.map((style) => (
             <Link
               key={style.id}

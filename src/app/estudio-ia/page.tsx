@@ -23,6 +23,7 @@ import {
   AspectRatioId,
   DEMO_SAMPLE_PHOTOS,
   DemoSamplePhoto,
+  resolveStudioStyleId,
   STUDIO_STYLES,
   STUDIO_STYLE_MAP,
   StudioStyleId,
@@ -46,6 +47,7 @@ interface GeneratedPreview {
   width: number;
   height: number;
   isTrial: boolean;
+  isTransparent: boolean;
 }
 
 function EstudioIaContent() {
@@ -96,9 +98,9 @@ function EstudioIaContent() {
 
   // Leer estilo sugerido desde query param (?estilo=...)
   useEffect(() => {
-    const q = searchParams.get("estilo") as StudioStyleId | null;
-    if (q && STUDIO_STYLE_MAP[q]) {
-      setStyleId(q);
+    const resolved = resolveStudioStyleId(searchParams.get("estilo"));
+    if (resolved) {
+      setStyleId(resolved);
     }
   }, [searchParams]);
 
@@ -219,12 +221,14 @@ function EstudioIaContent() {
 
     setError(null);
     setGenerating(true);
-    setProgressStage("1/2 Recortando el fondo con IA de alta precisión...");
+    setProgressStage("1/2 Aislando el producto principal y limpiando el fondo con IA...");
 
     const stageTimer = setTimeout(() => {
       setProgressStage(
-        styleId === "mercado_libre"
-          ? "2/2 Armando fondo blanco puro #FFFFFF con sombra suave..."
+        styleId === "sin-fondo"
+          ? "2/2 Generando recorte limpio con fondo transparente real (.PNG)..."
+          : styleId === "mercado_libre"
+          ? "2/2 Perfeccionando fondo blanco puro #FFFFFF (1200×1200) y sombra natural..."
           : "2/2 Integrando el producto en el escenario con luz y sombras reales..."
       );
     }, 3500);
@@ -270,6 +274,10 @@ function EstudioIaContent() {
         width: data.width || (aspectRatio === "9:16" ? 1080 : 1200),
         height: data.height || (aspectRatio === "9:16" ? 1920 : 1200),
         isTrial: Boolean(data.isTrial),
+        isTransparent:
+          Boolean(data.isTransparent) ||
+          styleId === "sin-fondo" ||
+          String(data.imageDataUrl || "").startsWith("data:image/png"),
       };
 
       setResult(generated);
@@ -310,7 +318,9 @@ function EstudioIaContent() {
 
   function handleDownloadResult() {
     if (!result) return;
-    const ext = result.imageDataUrl.startsWith("data:image/png") ? "png" : "jpg";
+    const isPng =
+      result.isTransparent || result.imageDataUrl.startsWith("data:image/png");
+    const ext = isPng ? "png" : "jpg";
     const filename = `fotoventa-${result.style}-${result.aspectRatio.replace(":", "x")}.${ext}`;
     triggerFileDownload(result.imageDataUrl, filename);
   }
@@ -324,9 +334,15 @@ function EstudioIaContent() {
     if (!result) return;
     try {
       const blob = await dataUrlToBlob(result.imageDataUrl);
-      const file = new File([blob], `fotoventa-${result.style}.jpg`, {
-        type: blob.type || "image/jpeg",
-      });
+      const isPng =
+        result.isTransparent || blob.type === "image/png";
+      const file = new File(
+        [blob],
+        `fotoventa-${result.style}.${isPng ? "png" : "jpg"}`,
+        {
+          type: isPng ? "image/png" : blob.type || "image/jpeg",
+        }
+      );
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: "Foto creada con FotoVenta IA",
@@ -812,7 +828,16 @@ function EstudioIaContent() {
                   beforeUrl={sourceDataUrl}
                   afterUrl={result.imageDataUrl}
                   aspectRatio={result.aspectRatio}
+                  isTransparent={result.isTransparent}
                 />
+
+                {result.isTransparent && (
+                  <p className="text-xs text-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-medium">
+                    La cuadrícula solo indica transparencia en pantalla: el archivo descargado
+                    es un <strong>.PNG con fondo transparente real</strong> listo para Canva,
+                    flyers o historias.
+                  </p>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
@@ -821,7 +846,7 @@ function EstudioIaContent() {
                     className="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                   >
                     <Download className="w-4 h-4 shrink-0" />
-                    Descargar Foto
+                    {result.isTransparent ? "Descargar PNG Transparente" : "Descargar Foto"}
                   </button>
 
                   <button
@@ -885,41 +910,50 @@ function EstudioIaContent() {
                 Tus fotos generadas recientemente
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {generations.slice(0, 6).map((gen) => (
-                  <div
-                    key={gen.id}
-                    className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col min-w-0"
-                  >
-                    <div className="aspect-square bg-white p-1.5">
-                      <img
-                        src={gen.imageUrl}
-                        alt={`Foto ${gen.style}`}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <div className="p-2 flex items-center justify-between gap-1 border-t border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          triggerFileDownload(
-                            gen.imageUrl,
-                            `fotoventa-${gen.style}.jpg`
-                          )
-                        }
-                        className="text-[11px] font-bold text-slate-700 hover:text-brand-600"
+                {generations.slice(0, 6).map((gen) => {
+                  const isPngGen =
+                    gen.style === "sin-fondo" ||
+                    gen.imageUrl.startsWith("data:image/png");
+                  return (
+                    <div
+                      key={gen.id}
+                      className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col min-w-0"
+                    >
+                      <div
+                        className={`aspect-square p-1.5 ${
+                          isPngGen ? "bg-checkerboard" : "bg-white"
+                        }`}
                       >
-                        Descargar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSendToFlyers(gen.imageUrl)}
-                        className="text-[11px] font-bold text-brand-600 hover:text-brand-700"
-                      >
-                        Usar en Flyer →
-                      </button>
+                        <img
+                          src={gen.imageUrl}
+                          alt={`Foto ${gen.style}`}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div className="p-2 flex items-center justify-between gap-1 border-t border-slate-200">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            triggerFileDownload(
+                              gen.imageUrl,
+                              `fotoventa-${gen.style}.${isPngGen ? "png" : "jpg"}`
+                            )
+                          }
+                          className="text-[11px] font-bold text-slate-700 hover:text-brand-600"
+                        >
+                          Descargar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSendToFlyers(gen.imageUrl)}
+                          className="text-[11px] font-bold text-brand-600 hover:text-brand-700"
+                        >
+                          Usar en Flyer →
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

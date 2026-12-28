@@ -65,6 +65,19 @@ describe("flyer-renderer helpers", () => {
     expect(topPanned.dy + topPanned.drawH).toBeGreaterThanOrEqual(box.y + box.h - 0.01);
     expect(topPanned.dx).toBeLessThanOrEqual(box.x + 0.01);
     expect(topPanned.dx + topPanned.drawW).toBeGreaterThanOrEqual(box.x + box.w - 0.01);
+
+    // Si es un PNG transparente (sin-fondo), mantiene proporción limpia sin recortar ni deformar
+    const transparentRect = computeProductPhotoDrawRect({
+      imgWidth: 1200,
+      imgHeight: 1200,
+      box,
+      isTransparentPng: true,
+      imageZoom: 1,
+      imageOffsetX: 0,
+      imageOffsetY: 0,
+    });
+    expect(transparentRect.drawW).toBeCloseTo(transparentRect.drawH, 2);
+    expect(transparentRect.drawH).toBeLessThanOrEqual(box.h);
   });
 
   it("normalizes Argentine WhatsApp numbers into clickable wa.me URLs", () => {

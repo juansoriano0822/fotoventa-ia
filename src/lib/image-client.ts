@@ -3,6 +3,7 @@
 /**
  * Redimensiona y comprime fotos grandes del celular (ej. 12MP / 8MB) a un máximo de 1600px
  * manteniendo nitidez comercial para subir rapidísimo incluso con datos móviles 4G.
+ * Preserva siempre el canal alfa de archivos PNG (ej. recortes sin-fondo).
  */
 export async function compressImageFileToDataUrl(
   file: File,
@@ -30,10 +31,11 @@ export async function compressImageFileToDataUrl(
           resolve(rawUrl);
           return;
         }
+        ctx.clearRect(0, 0, targetW, targetH);
         ctx.drawImage(img, 0, 0, targetW, targetH);
 
-        // Si ya es PNG con posible transparencia y pesa poco, preservamos PNG; si no, JPEG nítido
-        const isPng = file.type === "image/png" && file.size < 2_500_000;
+        // Si el archivo es PNG preservamos PNG para nunca destruir transparencias (sin-fondo)
+        const isPng = file.type === "image/png" || /\.png$/i.test(file.name);
         const outputMime = isPng ? "image/png" : "image/jpeg";
         resolve(canvas.toDataURL(outputMime, quality));
       };
@@ -41,6 +43,36 @@ export async function compressImageFileToDataUrl(
     };
     reader.readAsDataURL(file);
   });
+}
+
+/**
+ * Detecta en el navegador (< 2 ms) si una imagen cargada tiene canal alfa transparente real
+ * (como los PNG generados con el estilo `sin-fondo`), para renderizarla sin deformación
+ * sobre el fondo limpio del flyer.
+ */
+export function detectImageHasTransparency(img: HTMLImageElement): boolean {
+  try {
+    const sampleSize = 48;
+    const canvas = document.createElement("canvas");
+    canvas.width = sampleSize;
+    canvas.height = sampleSize;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return false;
+    ctx.clearRect(0, 0, sampleSize, sampleSize);
+    ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
+    const { data } = ctx.getImageData(0, 0, sampleSize, sampleSize);
+
+    let transparentPixels = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 240) {
+        transparentPixels++;
+      }
+    }
+    // Al menos ~2% de píxeles transparentes (evita falsos positivos de 1 píxel)
+    return transparentPixels >= 40;
+  } catch {
+    return false;
+  }
 }
 
 /**

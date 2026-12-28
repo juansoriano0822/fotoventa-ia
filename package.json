@@ -9,9 +9,11 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generate:icons": "node scripts/generate-pwa-icons.mjs"
+    "generate:icons": "node scripts/generate-pwa-icons.mjs",
+    "reset:owner-trial": "node scripts/reset-owner-trial.mjs"
   },
   "dependencies": {
+    "@fal-ai/client": "^1.11.0",
     "@supabase/supabase-js": "^2.49.1",
     "lucide-react": "^0.475.0",
     "mercadopago": "^2.3.0",
