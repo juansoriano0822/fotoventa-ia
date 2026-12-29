@@ -10,8 +10,8 @@ import {
 } from "../trial-guard";
 
 describe("trial-guard anti-abuse shield", () => {
-  it("uses 20 free trials per day as default global fuse", () => {
-    expect(DEFAULT_DAILY_FREE_TRIAL_LIMIT).toBe(20);
+  it("uses 70 free trials per day as default global fuse", () => {
+    expect(DEFAULT_DAILY_FREE_TRIAL_LIMIT).toBe(70);
   });
 
   it("rejects disposable email domains and temporary patterns", () => {

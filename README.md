@@ -28,7 +28,7 @@ Estudio fotográfico con Inteligencia Artificial + Creador de Flyers Publicitari
    - **1 Prueba Gratuita de Foto IA con descarga directa incluida**, protegida contra abuso en Supabase:
      - Bloqueo de emails temporales/descartables y alias `+` + normalización de puntos en Gmail.
      - Huella de dispositivo + IP hasheadas con HMAC-SHA256.
-     - Tope diario global atómico de **20 pruebas por día** (hora Argentina UTC-3).
+     - Tope diario global atómico de **70 pruebas por día** (hora Argentina UTC-3).
    - Packs en ARS:
      - **Pack Prueba**: 10 fotos IA + Flyers ilimitados — `$2.900 ARS`
      - **Pack Emprendedor**: 30 fotos IA + Flyers ilimitados — `$6.900 ARS`

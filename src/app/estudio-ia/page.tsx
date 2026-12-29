@@ -111,7 +111,7 @@ function EstudioIaContent() {
     }
   }, [savedEmail, trialEmail]);
 
-  // Consultar cupo diario de pruebas gratuitas (20/día)
+  // Consultar cupo diario de pruebas gratuitas (70/día)
   useEffect(() => {
     fetch("/api/studio/trial-status", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -119,7 +119,7 @@ function EstudioIaContent() {
         if (data && typeof data.remainingToday === "number") {
           setTrialQuota({
             remainingToday: data.remainingToday,
-            limit: data.limit ?? 20,
+            limit: data.limit ?? 70,
             otpRequired: Boolean(data.otpRequired),
           });
         }

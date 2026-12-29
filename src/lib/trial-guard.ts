@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Tope diario global de pruebas gratuitas de Foto IA para cuidar el saldo de fal.ai */
-export const DEFAULT_DAILY_FREE_TRIAL_LIMIT = 20;
+export const DEFAULT_DAILY_FREE_TRIAL_LIMIT = 70;
 
 /**
  * Lista estricta de dominios de correos temporales / descartables bloqueados para la prueba gratuita.
@@ -413,7 +413,7 @@ export interface TrialEligibilityResult {
 
 /**
  * Verifica todas las capas anti-abuso en Supabase (fv_users y fv_generations):
- * 1. Fusible diario global (máx 20 pruebas/día)
+ * 1. Fusible diario global (máx 70 pruebas/día)
  * 2. Hash del email normalizado
  * 3. Hash de huella de dispositivo
  * 4. Hash de IP

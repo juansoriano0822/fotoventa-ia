@@ -111,7 +111,7 @@ declare
   v_fp_used integer;
   v_ip_used integer;
 begin
-  -- Serializamos por día de Argentina para evitar race conditions al llegar al tope de 20/día
+  -- Serializamos por día de Argentina para evitar race conditions al llegar al tope de 70/día
   perform pg_advisory_xact_lock(hashtext(p_day_id));
 
   select coalesce(trial_counter, 0) into v_day_used from public.fv_users where id = p_day_id;
